@@ -1,27 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { adminAPI } from '../api/client';
 import { format } from 'date-fns';
+
+const ROLE_COLORS = {
+  admin:    { bg: 'bg-red-100',     text: 'text-red-700',     border: 'border-red-200' },
+  employer: { bg: 'bg-blue-100',    text: 'text-blue-700',    border: 'border-blue-200' },
+  seeker:   { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200' },
+};
+
+const selectCls = "px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white";
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
-  // Filters
-  const [filters, setFilters] = useState({
-    role: '',
-    is_active: '',
-    search: ''
-  });
-
-  // Pagination
+  const [filters, setFilters] = useState({ role: '', is_active: '', search: '' });
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [filters, page]);
+  useEffect(() => { fetchUsers(); }, [filters, page]);
 
   const fetchUsers = async () => {
     try {
@@ -33,11 +31,9 @@ export default function UserManagement() {
         ...(filters.is_active !== '' && { is_active: filters.is_active === 'true' }),
         ...(filters.search && { search: filters.search })
       };
-
       const response = await adminAPI.getUsers(params);
       setUsers(response.data);
     } catch (err) {
-      console.error('Error fetching users:', err);
       setError('Failed to load users');
     } finally {
       setLoading(false);
@@ -45,10 +41,7 @@ export default function UserManagement() {
   };
 
   const handleStatusToggle = async (userId, currentStatus) => {
-    if (!window.confirm(`Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this user?`)) {
-      return;
-    }
-
+    if (!window.confirm(`${currentStatus ? 'Deactivate' : 'Activate'} this user?`)) return;
     try {
       await adminAPI.updateUserStatus(userId, { is_active: !currentStatus });
       setSuccess(`User ${!currentStatus ? 'activated' : 'deactivated'} successfully!`);
@@ -61,10 +54,7 @@ export default function UserManagement() {
   };
 
   const handleRoleChange = async (userId, newRole) => {
-    if (!window.confirm(`Are you sure you want to change this user's role to ${newRole}?`)) {
-      return;
-    }
-
+    if (!window.confirm(`Change this user's role to ${newRole}?`)) return;
     try {
       await adminAPI.updateUserRole(userId, { role: newRole });
       setSuccess('User role updated successfully!');
@@ -77,10 +67,7 @@ export default function UserManagement() {
   };
 
   const handleDeleteUser = async (userId, userEmail) => {
-    if (!window.confirm(`Are you sure you want to permanently delete user "${userEmail}"?\n\nThis action cannot be undone and will delete all their data including companies, jobs, and applications.`)) {
-      return;
-    }
-
+    if (!window.confirm(`Permanently delete "${userEmail}"?\n\nThis will delete all their data including companies, jobs, and applications.`)) return;
     try {
       await adminAPI.deleteUser(userId);
       setSuccess('User deleted successfully!');
@@ -92,291 +79,178 @@ export default function UserManagement() {
     }
   };
 
-  const getRoleBadgeColor = (role) => {
-    const colors = {
-      admin: { bg: '#fee2e2', text: '#991b1b', border: '#ef4444' },
-      employer: { bg: '#dbeafe', text: '#1e40af', border: '#3b82f6' },
-      seeker: { bg: '#d1fae5', text: '#065f46', border: '#10b981' }
-    };
-    return colors[role] || colors.seeker;
-  };
-
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
-    setPage(1); // Reset to first page when filtering
+    setPage(1);
   };
 
+  const clearFilters = () => {
+    setFilters({ role: '', is_active: '', search: '' });
+    setPage(1);
+  };
+
+  const hasFilters = filters.role || filters.is_active !== '' || filters.search;
+
   return (
-    <div className="container" style={{ padding: '2rem' }}>
-      <h1 style={{ marginBottom: '0.5rem' }}>User Management</h1>
-      <p style={{ color: '#64748b', marginBottom: '2rem' }}>Manage all platform users, roles, and permissions</p>
-
-      {error && (
-        <div style={{ marginBottom: '1rem', padding: '1rem', background: '#fee2e2', border: '1px solid #ef4444', borderRadius: '8px', color: '#991b1b' }}>
-          {error}
+    <div className="min-h-screen bg-gray-50 font-mulish">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <h1 className="text-3xl font-bold text-gray-900">User Management</h1>
+          <p className="text-gray-500 mt-1 text-sm">Manage all platform users, roles, and permissions</p>
         </div>
-      )}
-
-      {success && (
-        <div style={{ marginBottom: '1rem', padding: '1rem', background: '#d1fae5', border: '1px solid #10b981', borderRadius: '8px', color: '#065f46' }}>
-          {success}
-        </div>
-      )}
-
-      {/* Filters */}
-      <div className="card" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
-        <h3 style={{ marginBottom: '1rem' }}>Filters</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', fontSize: '0.9rem' }}>
-              Role
-            </label>
-            <select
-              name="role"
-              value={filters.role}
-              onChange={handleFilterChange}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                fontSize: '0.95rem'
-              }}
-            >
-              <option value="">All Roles</option>
-              <option value="admin">Admin</option>
-              <option value="employer">Employer</option>
-              <option value="seeker">Job Seeker</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', fontSize: '0.9rem' }}>
-              Status
-            </label>
-            <select
-              name="is_active"
-              value={filters.is_active}
-              onChange={handleFilterChange}
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                fontSize: '0.95rem'
-              }}
-            >
-              <option value="">All Statuses</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600', fontSize: '0.9rem' }}>
-              Search
-            </label>
-            <input
-              type="text"
-              name="search"
-              value={filters.search}
-              onChange={handleFilterChange}
-              placeholder="Search by name or email..."
-              style={{
-                width: '100%',
-                padding: '0.75rem',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                fontSize: '0.95rem'
-              }}
-            />
-          </div>
-        </div>
-
-        {(filters.role || filters.is_active !== '' || filters.search) && (
-          <button
-            onClick={() => {
-              setFilters({ role: '', is_active: '', search: '' });
-              setPage(1);
-            }}
-            style={{
-              marginTop: '1rem',
-              padding: '0.5rem 1rem',
-              background: '#f1f5f9',
-              border: '1px solid #e2e8f0',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontSize: '0.9rem',
-              color: '#64748b'
-            }}
-          >
-            Clear Filters
-          </button>
-        )}
       </div>
 
-      {/* User Count */}
-      <div style={{ marginBottom: '1rem' }}>
-        <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+        {error && <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{error}</div>}
+        {success && <div className="px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700">{success}</div>}
+
+        {/* Filters */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <h3 className="text-sm font-semibold text-gray-700 mb-4">Filters</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Role</label>
+              <select name="role" value={filters.role} onChange={handleFilterChange} className={`w-full ${selectCls}`}>
+                <option value="">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="employer">Employer</option>
+                <option value="seeker">Job Seeker</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Status</label>
+              <select name="is_active" value={filters.is_active} onChange={handleFilterChange} className={`w-full ${selectCls}`}>
+                <option value="">All Statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Search</label>
+              <input
+                type="text" name="search" value={filters.search} onChange={handleFilterChange}
+                placeholder="Search by name or email..."
+                className={`w-full ${selectCls}`}
+              />
+            </div>
+          </div>
+          {hasFilters && (
+            <button onClick={clearFilters} className="mt-3 text-xs text-indigo-600 hover:underline font-medium">
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {/* Count */}
+        <p className="text-sm text-gray-500">
           Showing <strong>{users.length}</strong> user{users.length !== 1 ? 's' : ''}
         </p>
-      </div>
 
-      {/* Users Table */}
-      {loading ? (
-        <div className="flex-center" style={{ minHeight: '200px' }}>
-          <div className="spinner"></div>
-        </div>
-      ) : users.length === 0 ? (
-        <div className="card text-center" style={{ padding: '3rem' }}>
-          <p style={{ fontSize: '3rem', marginBottom: '1rem' }}>👥</p>
-          <h3 style={{ color: '#64748b', marginBottom: '0.5rem' }}>No users found</h3>
-          <p style={{ color: '#94a3b8' }}>
-            {filters.role || filters.is_active !== '' || filters.search
-              ? 'Try adjusting your filters'
-              : 'No users in the system yet'}
-          </p>
-        </div>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            background: 'white',
-            borderRadius: '8px',
-            overflow: 'hidden',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-          }}>
-            <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#475569' }}>ID</th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#475569' }}>Name</th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#475569' }}>Email</th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#475569' }}>Role</th>
-                <th style={{ padding: '1rem', textAlign: 'center', fontWeight: '600', color: '#475569' }}>Status</th>
-                <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', color: '#475569' }}>Joined</th>
-                <th style={{ padding: '1rem', textAlign: 'center', fontWeight: '600', color: '#475569' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user, index) => {
-                const roleColor = getRoleBadgeColor(user.role);
-                return (
-                  <tr
-                    key={user.id}
-                    style={{
-                      borderBottom: '1px solid #f1f5f9',
-                      background: index % 2 === 0 ? 'white' : '#fafbfc'
-                    }}
-                  >
-                    <td style={{ padding: '1rem', color: '#64748b' }}>#{user.id}</td>
-                    <td style={{ padding: '1rem', color: '#1e293b', fontWeight: '500' }}>
-                      {user.full_name || 'N/A'}
-                    </td>
-                    <td style={{ padding: '1rem', color: '#64748b' }}>{user.email}</td>
-                    <td style={{ padding: '1rem' }}>
-                      <select
-                        value={user.role}
-                        onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                        style={{
-                          padding: '0.4rem 0.8rem',
-                          background: roleColor.bg,
-                          color: roleColor.text,
-                          border: `1px solid ${roleColor.border}`,
-                          borderRadius: '6px',
-                          fontSize: '0.85rem',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <option value="admin">Admin</option>
-                        <option value="employer">Employer</option>
-                        <option value="seeker">Seeker</option>
-                      </select>
-                    </td>
-                    <td style={{ padding: '1rem', textAlign: 'center' }}>
-                      <button
-                        onClick={() => handleStatusToggle(user.id, user.is_active)}
-                        style={{
-                          padding: '0.4rem 0.8rem',
-                          background: user.is_active ? '#d1fae5' : '#fee2e2',
-                          color: user.is_active ? '#065f46' : '#991b1b',
-                          border: `1px solid ${user.is_active ? '#10b981' : '#ef4444'}`,
-                          borderRadius: '6px',
-                          fontSize: '0.85rem',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {user.is_active ? 'Active' : 'Inactive'}
-                      </button>
-                    </td>
-                    <td style={{ padding: '1rem', color: '#64748b', fontSize: '0.9rem' }}>
-                      {format(new Date(user.created_at), 'MMM dd, yyyy')}
-                    </td>
-                    <td style={{ padding: '1rem', textAlign: 'center' }}>
-                      <button
-                        onClick={() => handleDeleteUser(user.id, user.email)}
-                        style={{
-                          padding: '0.4rem 0.8rem',
-                          background: '#fee2e2',
-                          color: '#991b1b',
-                          border: '1px solid #ef4444',
-                          borderRadius: '6px',
-                          fontSize: '0.85rem',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </td>
+        {/* Table */}
+        {loading ? (
+          <div className="flex-center min-h-48"><div className="spinner"></div></div>
+        ) : users.length === 0 ? (
+          <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-16 text-center">
+            <p className="text-4xl mb-3">👥</p>
+            <h3 className="text-lg font-semibold text-gray-700 mb-1">No users found</h3>
+            <p className="text-sm text-gray-400">
+              {hasFilters ? 'Try adjusting your filters' : 'No users in the system yet'}
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b-2 border-gray-100">
+                    {['ID', 'Name', 'Email', 'Role', 'Status', 'Joined', 'Actions'].map((h, i) => (
+                      <th key={h} className={`px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide ${i >= 3 ? 'text-center' : 'text-left'}`}>
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {users.map((user, index) => {
+                    const rc = ROLE_COLORS[user.role] || ROLE_COLORS.seeker;
+                    return (
+                      <tr key={user.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
+                        <td className="px-5 py-3.5 text-sm text-gray-400">#{user.id}</td>
+                        <td className="px-5 py-3.5 text-sm font-medium text-gray-900">{user.full_name || 'N/A'}</td>
+                        <td className="px-5 py-3.5 text-sm text-gray-500">{user.email}</td>
+                        <td className="px-5 py-3.5 text-center">
+                          <select
+                            value={user.role}
+                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${rc.bg} ${rc.text} ${rc.border}`}
+                          >
+                            <option value="admin">Admin</option>
+                            <option value="employer">Employer</option>
+                            <option value="seeker">Seeker</option>
+                          </select>
+                        </td>
+                        <td className="px-5 py-3.5 text-center">
+                          <button
+                            onClick={() => handleStatusToggle(user.id, user.is_active)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
+                              user.is_active
+                                ? 'bg-emerald-100 text-emerald-700 border-emerald-200 hover:bg-emerald-200'
+                                : 'bg-red-100 text-red-600 border-red-200 hover:bg-red-200'
+                            }`}
+                          >
+                            {user.is_active ? 'Active' : 'Inactive'}
+                          </button>
+                        </td>
+                        <td className="px-5 py-3.5 text-sm text-gray-500 text-center">
+                          {format(new Date(user.created_at), 'MMM dd, yyyy')}
+                        </td>
+                        <td className="px-5 py-3.5 text-center">
+                          <button
+                            onClick={() => handleDeleteUser(user.id, user.email)}
+                            className="px-3 py-1.5 bg-red-50 border border-red-200 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
-      {/* Pagination */}
-      {!loading && users.length >= limit && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
-          <button
-            onClick={() => setPage(page - 1)}
-            disabled={page === 1}
-            style={{
-              padding: '0.5rem 1rem',
-              background: page === 1 ? '#f1f5f9' : '#667eea',
-              color: page === 1 ? '#94a3b8' : 'white',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: page === 1 ? 'not-allowed' : 'pointer',
-              fontWeight: '600'
-            }}
-          >
-            Previous
-          </button>
-          <span style={{ display: 'flex', alignItems: 'center', color: '#64748b', fontWeight: '600' }}>
-            Page {page}
-          </span>
-          <button
-            onClick={() => setPage(page + 1)}
-            disabled={users.length < limit}
-            style={{
-              padding: '0.5rem 1rem',
-              background: users.length < limit ? '#f1f5f9' : '#667eea',
-              color: users.length < limit ? '#94a3b8' : 'white',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: users.length < limit ? 'not-allowed' : 'pointer',
-              fontWeight: '600'
-            }}
-          >
-            Next
-          </button>
-        </div>
-      )}
+        {/* Pagination */}
+        {!loading && users.length >= limit && (
+          <div className="flex items-center justify-center gap-4 pt-2">
+            <button
+              onClick={() => setPage(page - 1)}
+              disabled={page === 1}
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${
+                page === 1
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
+              }`}
+            >
+              ← Previous
+            </button>
+            <span className="text-sm font-semibold text-gray-600">Page {page}</span>
+            <button
+              onClick={() => setPage(page + 1)}
+              disabled={users.length < limit}
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition ${
+                users.length < limit
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
+              }`}
+            >
+              Next →
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

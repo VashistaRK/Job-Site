@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Layout
 import Layout from './components/Layout';
-import DebugPanel from './components/DebugPanel';
 
 // Public Pages
 import HomePage from './pages/HomePage';
@@ -14,7 +13,6 @@ import JobDetailPage from './pages/JobDetailPage';
 
 // Protected Pages - Job Seeker
 import SeekerDashboard from './pages/seekerDashboard';
-import MyApplications from './pages/seekerMyApplications';
 import ProfilePage from './pages/seekerProfilePage';
 
 // Protected Pages - Employer
@@ -26,6 +24,7 @@ import ManageApplications from './pages/employerManageApplications';
 // Protected Pages - Admin
 import AdminDashboard from './pages/adminDashboard';
 import UserManagement from './pages/adminUserManagement';
+import AdminJobManagement from './pages/adminJobManagement';
 
 // Special Pages
 import PendingApproval from './pages/PendingApproval';
@@ -64,10 +63,11 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Public Routes */}
+      <Route path="login" element={!user ? <LoginPage /> : <Navigate to="/dashboard" />} />
+      <Route path="register" element={!user ? <RegisterPage /> : <Navigate to="/dashboard" />} />
+
       <Route path="/" element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="login" element={!user ? <LoginPage /> : <Navigate to="/dashboard" />} />
-        <Route path="register" element={!user ? <RegisterPage /> : <Navigate to="/dashboard" />} />
         <Route path="jobs/:id" element={<JobDetailPage />} />
         <Route path="pending-approval" element={user ? <PendingApproval /> : <Navigate to="/login" />} />
 
@@ -75,17 +75,9 @@ function AppRoutes() {
         <Route
           path="dashboard"
           element={
-            <ProtectedRoute requireRole={['seeker', 'admin']}>
-              <SeekerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="my-applications"
-          element={
-            <ProtectedRoute requireRole={['seeker', 'admin']}>
-              <MyApplications />
-            </ProtectedRoute>
+            // <ProtectedRoute requireRole={['seeker', 'admin']}>
+            <SeekerDashboard />
+            // </ProtectedRoute>
           }
         />
         <Route
@@ -148,6 +140,14 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="admin/jobs"
+          element={
+            <ProtectedRoute requireRole={['admin']}>
+              <AdminJobManagement />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );
@@ -158,7 +158,6 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <AppRoutes />
-        <DebugPanel />
       </BrowserRouter>
     </AuthProvider>
   );

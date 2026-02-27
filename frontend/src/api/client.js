@@ -76,6 +76,7 @@ apiClient.interceptors.response.use(
 export const authAPI = {
   register: (data) => apiClient.post('/auth/register', data),
   login: (data) => apiClient.post('/auth/login', data),
+  logout: () => apiClient.post('/auth/logout'),
   getMe: () => apiClient.get('/auth/me'),
 };
 
@@ -128,6 +129,7 @@ export const adminAPI = {
   getPendingEmployers: () => apiClient.get('/admin/pending-employers'),
   approveEmployer: (id) => apiClient.post(`/admin/approve-employer/${id}`),
   rejectEmployer: (id) => apiClient.delete(`/admin/reject-employer/${id}`),
+  getJobs: (params) => apiClient.get('/admin/jobs', { params }),
 };
 
 export default apiClient;

@@ -1,22 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { companiesAPI, jobsAPI } from '../api/client';
 
+const inputCls = "w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition";
+const labelCls = "block text-sm font-medium text-gray-700 mb-1";
+
 export default function CompanyManagement() {
   const [companies, setCompanies] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingCompany, setEditingCompany] = useState(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: ''
-  });
+  const [formData, setFormData] = useState({ name: '', description: '' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [formError, setFormError] = useState('');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
   const fetchData = async () => {
     try {
@@ -27,7 +26,6 @@ export default function CompanyManagement() {
       setCompanies(companiesRes.data);
       setJobs(jobsRes.data);
     } catch (err) {
-      console.error('Error fetching data:', err);
       setError('Failed to load companies');
     } finally {
       setLoading(false);
@@ -37,32 +35,21 @@ export default function CompanyManagement() {
   const openCreateModal = () => {
     setEditingCompany(null);
     setFormData({ name: '', description: '' });
+    setFormError('');
     setShowModal(true);
-    setError('');
-    setSuccess('');
   };
 
   const openEditModal = (company) => {
     setEditingCompany(company);
-    setFormData({
-      name: company.name,
-      description: company.description || ''
-    });
+    setFormData({ name: company.name, description: company.description || '' });
+    setFormError('');
     setShowModal(true);
-    setError('');
-    setSuccess('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
-
-    if (!formData.name.trim()) {
-      setError('Company name is required');
-      return;
-    }
-
+    setFormError('');
+    if (!formData.name.trim()) { setFormError('Company name is required'); return; }
     try {
       if (editingCompany) {
         await companiesAPI.update(editingCompany.id, formData);
@@ -71,255 +58,159 @@ export default function CompanyManagement() {
         await companiesAPI.create(formData);
         setSuccess('Company created successfully!');
       }
-
       setShowModal(false);
       fetchData();
+      setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to save company');
+      setFormError(err.response?.data?.detail || 'Failed to save company');
     }
   };
 
   const handleDelete = async (companyId) => {
-    if (!window.confirm('Are you sure you want to delete this company? This will also delete all associated jobs and applications.')) {
-      return;
-    }
-
+    if (!window.confirm('Delete this company? This will also delete all associated jobs and applications.')) return;
     try {
       await companiesAPI.delete(companyId);
       setSuccess('Company deleted successfully!');
       fetchData();
+      setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to delete company');
     }
   };
 
-  const getCompanyJobCount = (companyId) => {
-    return jobs.filter(job => job.company_id === companyId).length;
-  };
+  const getCompanyJobCount = (companyId) => jobs.filter(j => j.company_id === companyId).length;
 
   if (loading) {
-    return (
-      <div className="container" style={{ padding: '2rem' }}>
-        <div className="flex-center" style={{ minHeight: '400px' }}>
-          <div className="spinner"></div>
-        </div>
-      </div>
-    );
+    return <div className="flex-center min-h-screen"><div className="spinner"></div></div>;
   }
 
   return (
-    <div className="container" style={{ padding: '2rem' }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: '2rem'
-      }}>
-        <div>
-          <h1 style={{ marginBottom: '0.5rem' }}>Company Management</h1>
-          <p style={{ color: '#64748b' }}>Create and manage your companies</p>
-        </div>
-        <button
-          onClick={openCreateModal}
-          className="btn btn-primary"
-          style={{ padding: '0.75rem 1.5rem' }}
-        >
-          ➕ Create Company
-        </button>
-      </div>
-
-      {error && (
-        <div className="alert alert-error" style={{ marginBottom: '1rem', padding: '1rem', background: '#fee2e2', border: '1px solid #ef4444', borderRadius: '8px', color: '#991b1b' }}>
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div className="alert alert-success" style={{ marginBottom: '1rem', padding: '1rem', background: '#d1fae5', border: '1px solid #10b981', borderRadius: '8px', color: '#065f46' }}>
-          {success}
-        </div>
-      )}
-
-      {companies.length === 0 ? (
-        <div className="card text-center" style={{ padding: '3rem' }}>
-          <p style={{ fontSize: '3rem', marginBottom: '1rem' }}>🏢</p>
-          <h3 style={{ color: '#64748b', marginBottom: '0.5rem' }}>No companies yet</h3>
-          <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>Create your first company to start posting jobs</p>
-          <button onClick={openCreateModal} className="btn btn-primary">
-            Create Company
+    <div className="min-h-screen bg-gray-50 font-mulish">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Company Management</h1>
+            <p className="text-gray-500 mt-1 text-sm">Create and manage your companies</p>
+          </div>
+          <button
+            onClick={openCreateModal}
+            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"
+          >
+            + Create Company
           </button>
         </div>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>
-          {companies.map(company => (
-            <div
-              key={company.id}
-              className="card"
-              style={{
-                padding: '1.5rem',
-                transition: 'all 0.3s ease',
-                border: '1px solid #e2e8f0'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ marginBottom: '0.5rem', color: '#1e293b', fontSize: '1.25rem' }}>
-                    {company.name}
-                  </h3>
-                  <div style={{
-                    display: 'inline-block',
-                    padding: '0.25rem 0.75rem',
-                    background: '#667eea',
-                    color: 'white',
-                    borderRadius: '20px',
-                    fontSize: '0.85rem',
-                    fontWeight: '600'
-                  }}>
-                    {getCompanyJobCount(company.id)} {getCompanyJobCount(company.id) === 1 ? 'Job' : 'Jobs'}
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        {error && (
+          <div className="mb-5 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{error}</div>
+        )}
+        {success && (
+          <div className="mb-5 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700">{success}</div>
+        )}
+
+        {companies.length === 0 ? (
+          <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-16 text-center">
+            <div className="w-20 h-20 rounded-full bg-purple-100 flex-center mx-auto mb-5 text-4xl">🏢</div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">No companies yet</h3>
+            <p className="text-sm text-gray-500 mb-6">Create your first company to start posting jobs</p>
+            <button onClick={openCreateModal} className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
+              Create Company
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {companies.map(company => {
+              const jobCount = getCompanyJobCount(company.id);
+              return (
+                <div key={company.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="w-11 h-11 rounded-xl bg-purple-100 flex-center text-xl shrink-0">🏢</div>
+                    <span className="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                      {jobCount} {jobCount === 1 ? 'Job' : 'Jobs'}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-1">{company.name}</h3>
+                  {company.description && (
+                    <p className="text-sm text-gray-500 leading-relaxed mb-4 line-clamp-3">{company.description}</p>
+                  )}
+                  <div className="flex gap-2 mt-4 pt-4 border-t border-gray-100">
+                    <button
+                      onClick={() => openEditModal(company)}
+                      className="flex-1 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(company.id)}
+                      className="flex-1 py-2 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition"
+                    >
+                      🗑️ Delete
+                    </button>
                   </div>
                 </div>
-              </div>
-
-              {company.description && (
-                <p style={{
-                  color: '#64748b',
-                  fontSize: '0.95rem',
-                  lineHeight: '1.5',
-                  marginBottom: '1rem',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 3,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden'
-                }}>
-                  {company.description}
-                </p>
-              )}
-
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-                <button
-                  onClick={() => openEditModal(company)}
-                  className="btn btn-secondary"
-                  style={{ flex: 1, padding: '0.5rem', fontSize: '0.9rem' }}
-                >
-                  ✏️ Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(company.id)}
-                  className="btn"
-                  style={{
-                    flex: 1,
-                    padding: '0.5rem',
-                    fontSize: '0.9rem',
-                    background: '#fee2e2',
-                    color: '#991b1b',
-                    border: '1px solid #fca5a5'
-                  }}
-                >
-                  🗑️ Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Modal */}
       {showModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000
-        }}
-        onClick={() => setShowModal(false)}>
+        <div
+          className="fixed inset-0 bg-black/50 flex-center z-50 p-4"
+          onClick={() => setShowModal(false)}
+        >
           <div
-            className="card"
-            style={{
-              width: '90%',
-              maxWidth: '500px',
-              padding: '2rem',
-              maxHeight: '90vh',
-              overflow: 'auto'
-            }}
+            className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8 max-h-screen overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 style={{ marginBottom: '1.5rem' }}>
-              {editingCompany ? 'Edit Company' : 'Create New Company'}
-            </h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-900">
+                {editingCompany ? 'Edit Company' : 'Create New Company'}
+              </h2>
+              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600 transition text-xl leading-none">×</button>
+            </div>
 
-            <form onSubmit={handleSubmit}>
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>
-                  Company Name *
-                </label>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className={labelCls}>Company Name <span className="text-red-500">*</span></label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g., Acme Corporation"
                   required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem'
-                  }}
+                  className={inputCls}
                 />
               </div>
-
-              <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>
-                  Description
-                </label>
+              <div>
+                <label className={labelCls}>Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Brief description of your company..."
                   rows={4}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    fontSize: '1rem',
-                    resize: 'vertical'
-                  }}
+                  className={`${inputCls} resize-y`}
                 />
               </div>
 
-              {error && (
-                <div style={{
-                  padding: '0.75rem',
-                  background: '#fee2e2',
-                  border: '1px solid #ef4444',
-                  borderRadius: '8px',
-                  color: '#991b1b',
-                  marginBottom: '1rem'
-                }}>
-                  {error}
-                </div>
+              {formError && (
+                <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">{formError}</div>
               )}
 
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="btn btn-secondary"
-                  style={{ flex: 1 }}
+                  className="flex-1 py-2.5 border border-gray-300 text-gray-700 rounded-xl text-sm font-semibold hover:bg-gray-50 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
-                  style={{ flex: 1 }}
+                  className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"
                 >
                   {editingCompany ? 'Update' : 'Create'}
                 </button>

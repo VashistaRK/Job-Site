@@ -1,3 +1,4 @@
+import json
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
@@ -49,6 +50,9 @@ def create_job(
     new_job = Job(
         title=job.title,
         description=job.description,
+        role=job.role,
+        responsibilities=json.dumps(job.responsibilities) if job.responsibilities else None,
+        requirements=json.dumps(job.requirements) if job.requirements else None,
         location=job.location,
         employment_type=job.employment_type,
         salary_min=job.salary_min,
@@ -204,6 +208,11 @@ def update_job(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="salary_min cannot be greater than salary_max"
         )
+
+    # Serialize list fields to JSON for storage
+    for list_field in ("responsibilities", "requirements"):
+        if list_field in update_data and isinstance(update_data[list_field], list):
+            update_data[list_field] = json.dumps(update_data[list_field])
 
     # Update fields
     for field, value in update_data.items():

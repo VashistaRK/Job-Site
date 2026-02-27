@@ -88,6 +88,9 @@ class Job(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=False)
+    role = Column(Text)  # Short role summary
+    responsibilities = Column(Text)  # JSON array of strings
+    requirements = Column(Text)  # JSON array of strings
     location = Column(String(255), index=True)
     employment_type = Column(Enum(EmploymentType), nullable=False, index=True)
     salary_min = Column(Numeric(10, 2))

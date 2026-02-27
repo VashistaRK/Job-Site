@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.database import get_db
-from app.models import User, Profile, UserRole
+from sqlalchemy import or_
+from app.models import User, Profile, UserRole, Job, Company, JobStatus
 from app.admin.schemas import UserListResponse, UserStatusUpdate, UserRoleUpdate
+from app.jobs.schemas import JobWithCompanyResponse
 from app.auth.dependencies import require_admin
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
@@ -295,6 +297,38 @@ def reject_employer(
     db.commit()
 
     return None
+
+
+@router.get("/jobs", response_model=List[JobWithCompanyResponse])
+def list_all_jobs(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    search: Optional[str] = Query(None, description="Search in title"),
+    job_status: Optional[str] = Query(None, description="Filter by status: open, closed"),
+    company_id: Optional[int] = Query(None, description="Filter by company"),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    """
+    List all jobs in the system (open and closed).
+
+    Admin-only endpoint with filtering and search capabilities.
+    """
+    query = db.query(Job)
+
+    if search:
+        query = query.filter(Job.title.ilike(f"%{search}%"))
+
+    if job_status and job_status in ("open", "closed"):
+        query = query.filter(Job.status == job_status)
+
+    if company_id:
+        query = query.filter(Job.company_id == company_id)
+
+    query = query.order_by(Job.created_at.desc())
+    jobs = query.offset(skip).limit(limit).all()
+
+    return jobs
 
 
 @router.get("/stats")

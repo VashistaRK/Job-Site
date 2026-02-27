@@ -1,50 +1,35 @@
 import React from 'react';
 
-export default function StatCard({ title, value, icon, color = '#667eea', loading = false }) {
+export default function StatCard({
+  title,
+  value,
+  icon,
+  loading = false,
+}) {
   return (
-    <div
-      style={{
-        background: 'white',
-        borderRadius: '12px',
-        padding: '1.5rem',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-        border: '1px solid #e2e8f0',
-        transition: 'all 0.3s ease',
-        cursor: 'default'
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <p style={{ color: '#64748b', fontSize: '0.875rem', marginBottom: '0.5rem', fontWeight: '500' }}>
-            {title}
+    <div className="flex items-center justify-between border border-gray-200 bg-white px-4 py-4">
+
+      {/* Left section */}
+      <div>
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          {title}
+        </p>
+
+        {loading ? (
+          <div className="mt-1 h-6 w-12 bg-gray-200 animate-pulse rounded-sm" />
+        ) : (
+          <p className="mt-1 text-2xl font-semibold text-gray-900">
+            {value}
           </p>
-          {loading ? (
-            <div style={{ fontSize: '2rem', color: color }}>...</div>
-          ) : (
-            <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#1e293b', marginBottom: 0 }}>
-              {value}
-            </p>
-          )}
-        </div>
-        {icon && (
-          <div
-            style={{
-              fontSize: '2.5rem',
-              opacity: 0.8
-            }}
-          >
-            {icon}
-          </div>
         )}
       </div>
+
+      {/* Optional icon */}
+      {icon && (
+        <div className="text-xl text-gray-400">
+          {icon}
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,16 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+// Pydantic v2 returns detail as an array; custom errors return a plain string.
+function parseApiError(err, fallback) {
+  const detail = err.response?.data?.detail;
+  if (!detail) return fallback;
+  if (Array.isArray(detail)) {
+    return detail[0]?.msg?.replace(/^Value error,\s*/i, '') ?? fallback;
+  }
+  return detail;
+}
+
 export default function LoginPage() {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -27,71 +37,95 @@ export default function LoginPage() {
         navigate('/dashboard');
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid email or password');
+      setError(parseApiError(err, 'Invalid email or password'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container-sm" style={{ maxWidth: '500px', marginTop: '4rem' }}>
-      <div className="card">
-        <h2 className="text-center">Login to Your Account</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 font-mulish">
+      <div className="w-full max-w-md p-8">
+        {/* Header */}
+        <h2 className="text-4xl font-bold text-gray-800 mb-2">
+          Login to Your Account
+        </h2>
+        <p className="text-gray-800 mb-12">Please use same as the previous details</p>
 
+        {/* Error */}
         {error && (
-          <div className="alert alert-error">{error}</div>
+          <div className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-600 border border-red-200">
+            {error}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email</label>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Email */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email
+            </label>
             <input
               type="email"
               required
               value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              placeholder="you@example.com"
+              className="w-full px-4 py-2.5 ring ring-gray-300 rounded focus:border-l-4 focus:border-zinc-500 outline-none transition"
             />
           </div>
 
-          <div className="form-group">
-            <label>Password</label>
-            <div style={{ position: 'relative' }}>
+          {/* Password */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Password
+            </label>
+
+            <div className="relative">
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 required
                 value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                style={{ paddingRight: '2.5rem' }}
+                onChange={(e) =>
+                  setFormData({ ...formData, password: e.target.value })
+                }
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 ring ring-gray-300 rounded focus:border-l-4 focus:border-zinc-500 outline-none transition"
               />
+
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '0.5rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '0.25rem',
-                  color: '#666',
-                  fontSize: '1.2rem'
-                }}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
+                {showPassword ? "👁️" : "👁️‍🗨️"}
               </button>
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-zinc-600 py-2 text-sm font-semibold text-white hover:bg-zinc-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <p className="text-center mt-3">
-          Don't have an account? <Link to="/register">Register here</Link>
+        {/* Footer */}
+        <p className="mt-6 text-center text-sm text-gray-600">
+          Don&apos;t have an account?{" "}
+          <Link
+            to="/register"
+            className="font-medium text-blue-600 hover:underline"
+          >
+            Register here
+          </Link>
         </p>
       </div>
     </div>

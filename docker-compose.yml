@@ -1,52 +1,66 @@
-version: '3.8'
+# ── Three services: db → backend → frontend ───────────────────────────────────
+#
+#  db        PostgreSQL 15    (internal; port 5433 exposed for local dev tools)
+#  backend   FastAPI/uvicorn  (internal; port 8001 exposed for local dev/docs)
+#  frontend  nginx            React SPA + reverse-proxy for /api and /uploads
+#
+# All public traffic goes through port 80 on the frontend container.
+# nginx (frontend/nginx.conf) forwards /api/* and /uploads/* to the backend
+# over the internal Docker network.
+# ─────────────────────────────────────────────────────────────────────────────
 
 services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
   db:
     image: postgres:15-alpine
     container_name: jobmarket-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-jobmarket}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobmarket123}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-JobMarket2024SecurePass!}
       POSTGRES_DB: ${POSTGRES_DB:-jobmarket}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5433:5432"
+      - "5433:5432" # host 5433 avoids conflict with a local Postgres on 5432
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobmarket}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobmarket}" ]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # ── FastAPI backend ────────────────────────────────────────────────────────
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: jobmarket-backend
     restart: unless-stopped
+
+    # Load every variable from .env (SMTP, SESSION_COOKIE_*, LOG_*, etc.)
+    env_file: .env
+
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-jobmarket}:${POSTGRES_PASSWORD:-jobmarket123}@db:5432/${POSTGRES_DB:-jobmarket}
-      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-secure-random-key-minimum-32-characters}
-      DEBUG: ${DEBUG:-False}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@jobmarket.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
-      ADMIN_NAME: ${ADMIN_NAME:-System Administrator}
+      # Force the DB host to the 'db' Docker service name, overriding .env.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobmarket}:${POSTGRES_PASSWORD:-JobMarket2024SecurePass!}@db:5432/${POSTGRES_DB:-jobmarket}
+
     volumes:
-      - uploads_data:/app/uploads
+      - uploads_data:/app/uploads # resume files persist across container restarts
     ports:
-      - "8001:8000"
+      - "8001:8000" # direct API access; Swagger at http://localhost:8001/api/docs
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      # python:3.11-slim has no curl — use Python stdlib for the health probe
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" 2>/dev/null || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 45s # allow time for DB wait + migrations + admin creation
 
+  # ── React frontend (nginx) ─────────────────────────────────────────────────
   frontend:
     build:
       context: ./frontend
@@ -56,19 +70,22 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      test: [ "CMD-SHELL", "wget -q --spider http://localhost/ || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 3
 
+# ── Named volumes ─────────────────────────────────────────────────────────────
 volumes:
   postgres_data:
     driver: local
   uploads_data:
     driver: local
 
+# ── Shared internal network ───────────────────────────────────────────────────
 networks:
   default:
     name: jobmarket-network
