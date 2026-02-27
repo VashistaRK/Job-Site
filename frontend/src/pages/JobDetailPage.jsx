@@ -237,7 +237,7 @@ export default function JobDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Back */}
         <button
           onClick={() => navigate("/")}
@@ -247,12 +247,12 @@ export default function JobDetailPage() {
           Back to Jobs
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* LEFT CONTENT */}
-          <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-8 space-y-10">
+          <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5 sm:p-8 space-y-8 sm:space-y-10">
             {/* Header */}
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{job.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{job.title}</h1>
 
               <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mt-3">
                 <span className="font-semibold text-gray-900">

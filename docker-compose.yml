@@ -48,7 +48,7 @@ services:
     volumes:
       - uploads_data:/app/uploads # resume files persist across container restarts
     ports:
-      - "8001:8000" # direct API access; Swagger at http://localhost:8001/api/docs
+      - "8002:8000" # direct API access; Swagger at http://localhost:8001/api/docs
     depends_on:
       db:
         condition: service_healthy
@@ -68,7 +68,7 @@ services:
     container_name: jobmarket-frontend
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "3080:80"
     depends_on:
       backend:
         condition: service_healthy

@@ -123,11 +123,11 @@ export default function AdminDashboard() {
     <div className="min-h-screen font-mulish">
       {/* Hero */}
       <div className="font-mulish">
-        <div className="max-w-7xl mx-auto px-6 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-20">
           <span className="inline-block py-1.5 text-xs font-semibold uppercase tracking-widest mb-6">
             System Administrator
           </span>
-          <h1 className="text-5xl sm:text-6xl font-black tracking-tight leading-tight mb-5">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight mb-5">
             Admin Command<br />
             <span className="text-black/70">Center</span>
           </h1>
@@ -146,7 +146,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 -mt-8 relative z-10 pb-16 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 relative z-10 pb-16 space-y-8">
         {error && <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 font-medium">{error}</div>}
         {successMessage && <div className="px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700 font-medium">{successMessage}</div>}
 

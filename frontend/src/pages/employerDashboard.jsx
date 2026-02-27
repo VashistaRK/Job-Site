@@ -34,13 +34,13 @@ export default function EmployerDashboard() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-50 font-mulish max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50 font-mulish max-w-7xl mx-auto">
 
       {/* Main */}
-      <main className="flex-1 p-8">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         {/* Hero */}
-        <div className="bg-linear-to-br from-slate-900 via-slate-800 to-slate-700 text-white rounded-3xl p-10 flex justify-between items-center mb-10">
+        <div className="bg-linear-to-br from-slate-900 via-slate-800 to-slate-700 text-white rounded-2xl sm:rounded-3xl p-6 sm:p-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-10">
           <div>
             <span className="inline-block text-xs font-bold bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full mb-4">
               Employer Console
@@ -68,7 +68,7 @@ export default function EmployerDashboard() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-5 mb-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-5 mb-6 sm:mb-10">
           {stats.map((s, i) => (
             <div key={i} className="bg-white rounded-2xl p-6">
               <p className="text-2xl font-extrabold text-gray-900">{loading ? '—' : s.value}</p>
@@ -91,8 +91,9 @@ export default function EmployerDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Recent Jobs */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border p-6">
+          <div className="lg:col-span-2 bg-white rounded-2xl border p-4 sm:p-6">
             <h3 className="font-bold mb-4">Recent Job Performance</h3>
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-gray-400 text-xs uppercase">
                 <tr>
@@ -118,6 +119,7 @@ export default function EmployerDashboard() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Pending */}

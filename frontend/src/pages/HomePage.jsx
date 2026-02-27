@@ -69,12 +69,12 @@ export default function HomePage() {
         <div className="min-h-screen bg-zinc-100">
             {/* Hero Section - Minimal SaaS Design */}
             <section className=" border-b border-gray-200 font-mulish">
-                <div className="max-w-7xl mx-auto px-6 py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-24">
                     {/* Content Wrapper */}
                     <div className="space-y-8 lg:space-y-10">
                         {/* Headline */}
                         <div className="max-w-4xl leading-tight tracking-tight">
-                            <h1 className="text-5xl lg:text-6xl xl:text-7xl font-bold text-black leading-tight tracking-tight">
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-black leading-tight tracking-tight">
                                 Find your next opportunity. Build your future.
                             </h1>
                         </div>
@@ -90,10 +90,10 @@ export default function HomePage() {
 
                         {/* Search Box */}
                         <div className="pt-4">
-                            <div className=" rounded-2xl p-2.5 max-w-3xl shadow-lg flex gap-2.5 border border-gray-200">
+                            <div className="rounded-2xl p-2.5 max-w-3xl shadow-lg border border-gray-200">
                                 <form
                                     onSubmit={handleSearch}
-                                    className="flex gap-2.5 w-full items-center"
+                                    className="flex flex-col sm:flex-row gap-2.5 w-full"
                                 >
                                     <div className="flex-1 flex items-center gap-3 px-5 py-4 bg-gray-50 rounded-xl border border-gray-200 transition-all duration-300 hover:border-gray-300 focus-within:border-black">
                                         <svg
@@ -166,7 +166,7 @@ export default function HomePage() {
                         <div className="h-8" />
 
                         {/* Hero Image/Video Card */}
-                        <div className="flex w-full h-96 rounded-2xl">
+                        <div className="flex w-full h-48 sm:h-72 lg:h-96 rounded-2xl">
                             <img
                                 src="office-bg.png"
                                 alt="Featured opportunities showcase"
@@ -178,10 +178,10 @@ export default function HomePage() {
             </section>
 
             {/* Latest Opportunities - Minimal Clean Design */}
-            <div className=" py-24 font-mulish">
-                <div className="mx-auto max-w-7xl px-6">
+            <div className="py-12 sm:py-16 lg:py-24 font-mulish">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6">
                     <div className="text-left mb-14 max-w-3xl">
-                        <h2 className="text-5xl lg:text-6xl font-bold text-black mb-4 leading-tight tracking-tight">
+                        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-black mb-4 leading-tight tracking-tight">
                             Featured Opportunities
                         </h2>
                         <p className="text-gray-500 text-lg">
@@ -195,7 +195,7 @@ export default function HomePage() {
                             <div className="spinner"></div>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-3 gap-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                             {jobs.slice(0, 6).map((job, index) => (
                                 <Link
                                     key={job.id}

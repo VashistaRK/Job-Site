@@ -68,7 +68,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 font-mulish">
       <div className="w-full max-w-md p-8">
         {/* Header */}
-        <h2 className="text-4xl font-bold text-gray-800 mb-2">
+        <h2 className="text-2xl sm:text-4xl font-bold text-gray-800 mb-2">
           Create Account
         </h2>
         <p className="text-gray-800 mb-12">Please use same as the FresherReady details</p>

@@ -96,30 +96,29 @@ export default function AdminJobManagement() {
     <div className="min-h-screen bg-gray-50 font-mulish">
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Job Management</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Job Management</h1>
             <p className="text-gray-500 mt-1 text-sm">
               View, moderate, and manage all job listings across the platform
             </p>
           </div>
 
-          {/* ➕ Add Job Button */}
           <button
             onClick={() => navigate('/employer/post-job')}
-            className="px-5 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow-sm"
+            className="px-5 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow-sm shrink-0 self-start sm:self-auto"
           >
             + Post New Job
           </button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {error && <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{error}</div>}
         {success && <div className="px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700">{success}</div>}
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5">
           <h3 className="text-sm font-semibold text-gray-700 mb-4">Filters</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>

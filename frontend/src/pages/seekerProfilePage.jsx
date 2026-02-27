@@ -128,7 +128,7 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-[#f9fafb]">
       {/* HEADER */}
       <div className="bg-white border-b border-gray-100">
-        <div className="max-w-5xl mx-auto px-6 py-12 flex justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col sm:flex-row justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold text-gray-900">
               My Profile
@@ -149,7 +149,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-6 py-8 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* ALERTS */}
         {error && (
           <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
@@ -163,11 +163,11 @@ export default function ProfilePage() {
         )}
 
         {/* HERO CARD (FIXED STRUCTURE) */}
-        <div className="bg-white rounded-3xl p-8 shadow-sm">
-          <div className="flex flex-wrap gap-8 items-start">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-5 sm:gap-8 items-center sm:items-start">
             {/* Avatar */}
             <div className="flex flex-col items-center gap-3">
-              <div className="w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center text-3xl font-semibold text-gray-600 overflow-hidden">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gray-100 flex items-center justify-center text-2xl sm:text-3xl font-semibold text-gray-600 overflow-hidden">
                 {imagePreview ? (
                   <img
                     src={imagePreview}
